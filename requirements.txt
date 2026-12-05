@@ -1,0 +1,3 @@
+# 纯 Python 3.11 标准库实现，零第三方依赖
+# 无需执行 pip install 或 uv pip install
+# 运行测试：PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v

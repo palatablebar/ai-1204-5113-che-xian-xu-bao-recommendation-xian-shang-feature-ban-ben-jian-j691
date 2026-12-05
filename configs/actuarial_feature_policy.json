@@ -1,0 +1,202 @@
+{
+  "contract_family": "auto_renewal_ranker",
+  "active_timestamp_utc": "2026-06-15T08:00:00Z",
+  "welford_eps": 1e-8,
+  "oof_smoothing_prior": 10.0,
+  "editions": [
+    {
+      "edition_id": "ed_v1_2025",
+      "schema_version": "v1",
+      "effective_from": "2025-01-01T00:00:00Z",
+      "effective_until": "2026-01-01T00:00:00Z",
+      "field_aliases": {
+        "car_age_months": {"target": "vehicle_age_years", "scale": 0.08333333333333333},
+        "claim_cnt_36m": {"target": "prior_claims_3y", "scale": 1.0},
+        "mileage_km": {"target": "annual_mileage_km", "scale": 1.0},
+        "ncd_coef": {"target": "ncd_factor", "scale": 1.0},
+        "sum_insured": {"target": "insured_amount_cny", "scale": 1.0}
+      },
+      "binning_edges": {
+        "vehicle_age_years": [0.0, 2.0, 5.0, 8.0, 12.0],
+        "prior_claims_3y": [0.0, 1.0, 2.0, 4.0],
+        "annual_mileage_km": [0.0, 8000.0, 15000.0, 25000.0, 45000.0]
+      },
+      "standardized_features": [
+        "vehicle_age_years",
+        "prior_claims_3y",
+        "annual_mileage_km",
+        "ncd_factor",
+        "insured_amount_cny"
+      ]
+    },
+    {
+      "edition_id": "ed_v2_2026",
+      "schema_version": "v2",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-01-01T00:00:00Z",
+      "field_aliases": {
+        "car_age_months": {"target": "vehicle_age_years", "scale": 0.08333333333333333},
+        "vehicle_age_years": {"target": "vehicle_age_years", "scale": 1.0},
+        "claim_cnt_36m": {"target": "prior_claims_3y", "scale": 1.0},
+        "prior_claims_3y": {"target": "prior_claims_3y", "scale": 1.0},
+        "mileage_km": {"target": "annual_mileage_km", "scale": 1.0},
+        "annual_km_wan": {"target": "annual_mileage_km", "scale": 10000.0},
+        "annual_mileage_km": {"target": "annual_mileage_km", "scale": 1.0},
+        "ncd_coef": {"target": "ncd_factor", "scale": 1.0},
+        "ncd_factor": {"target": "ncd_factor", "scale": 1.0},
+        "sum_insured": {"target": "insured_amount_cny", "scale": 1.0},
+        "insured_amount_cny": {"target": "insured_amount_cny", "scale": 1.0}
+      },
+      "binning_edges": {
+        "vehicle_age_years": [0.0, 1.0, 3.0, 6.0, 10.0, 15.0],
+        "prior_claims_3y": [0.0, 1.0, 2.0, 3.0, 5.0],
+        "annual_mileage_km": [0.0, 6000.0, 12000.0, 20000.0, 35000.0, 60000.0]
+      },
+      "standardized_features": [
+        "vehicle_age_years",
+        "prior_claims_3y",
+        "annual_mileage_km",
+        "ncd_factor",
+        "insured_amount_cny"
+      ]
+    }
+  ],
+  "drift_thresholds": {
+    "psi_warn": 0.12,
+    "psi_open": 0.25,
+    "ood_z_threshold": 4.5,
+    "ood_distance_threshold": 6.5,
+    "min_confidence_floor": 0.05,
+    "ece_bins": 10,
+    "physical_bounds": {
+      "vehicle_age_years": [0.0, 25.0],
+      "prior_claims_3y": [0.0, 15.0],
+      "annual_mileage_km": [0.0, 150000.0],
+      "ncd_factor": [0.4, 2.5],
+      "insured_amount_cny": [10000.0, 3000000.0]
+    }
+  },
+  "cohort_baselines": [
+    {
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SUV_NEV",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "values": {
+        "vehicle_age_years": 2.4,
+        "prior_claims_3y": 0.7,
+        "annual_mileage_km": 16200.0,
+        "ncd_factor": 0.78,
+        "insured_amount_cny": 265000.0
+      },
+      "renewal_prior": 0.74
+    },
+    {
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "values": {
+        "vehicle_age_years": 4.6,
+        "prior_claims_3y": 0.9,
+        "annual_mileage_km": 13500.0,
+        "ncd_factor": 0.82,
+        "insured_amount_cny": 172000.0
+      },
+      "renewal_prior": 0.69
+    },
+    {
+      "region_tier": "T2_PROVINCIAL",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "THIRD_PARTY_PLUS",
+      "values": {
+        "vehicle_age_years": 5.8,
+        "prior_claims_3y": 1.1,
+        "annual_mileage_km": 14800.0,
+        "ncd_factor": 0.88,
+        "insured_amount_cny": 136000.0
+      },
+      "renewal_prior": 0.63
+    },
+    {
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SUV_NEV",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 2.8,
+        "prior_claims_3y": 0.8,
+        "annual_mileage_km": 15800.0,
+        "ncd_factor": 0.80,
+        "insured_amount_cny": 248000.0
+      },
+      "renewal_prior": 0.71
+    },
+    {
+      "region_tier": "T2_PROVINCIAL",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 5.5,
+        "prior_claims_3y": 1.0,
+        "annual_mileage_km": 14200.0,
+        "ncd_factor": 0.86,
+        "insured_amount_cny": 140000.0
+      },
+      "renewal_prior": 0.64
+    },
+    {
+      "region_tier": "*",
+      "vehicle_class": "SUV_NEV",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 3.0,
+        "prior_claims_3y": 0.85,
+        "annual_mileage_km": 15500.0,
+        "ncd_factor": 0.81,
+        "insured_amount_cny": 235000.0
+      },
+      "renewal_prior": 0.70
+    },
+    {
+      "region_tier": "*",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 5.1,
+        "prior_claims_3y": 0.95,
+        "annual_mileage_km": 13900.0,
+        "ncd_factor": 0.85,
+        "insured_amount_cny": 152000.0
+      },
+      "renewal_prior": 0.66
+    },
+    {
+      "region_tier": "*",
+      "vehicle_class": "MPV_COMMERCIAL",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 4.2,
+        "prior_claims_3y": 1.5,
+        "annual_mileage_km": 28500.0,
+        "ncd_factor": 0.98,
+        "insured_amount_cny": 195000.0
+      },
+      "renewal_prior": 0.58
+    },
+    {
+      "region_tier": "*",
+      "vehicle_class": "*",
+      "coverage_plan": "*",
+      "values": {
+        "vehicle_age_years": 4.5,
+        "prior_claims_3y": 1.0,
+        "annual_mileage_km": 15000.0,
+        "ncd_factor": 0.85,
+        "insured_amount_cny": 168000.0
+      },
+      "renewal_prior": 0.65
+    }
+  ],
+  "cache_policy": {
+    "max_entries": 512,
+    "ttl_seconds": 1800
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "dataset_label": "auto_renewal_degraded_anomalies_2026q2",
+  "description": "包含空值哨兵、上游特征超时缺失、极端OOD里程与出险值、常数零方差保额切片及全负样本排序桶",
+  "live_envelopes": [
+    {
+      "policy_id": "DEG-2026-9001",
+      "wire_version": "v1",
+      "event_ts": "2026-06-15T09:01:00Z",
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SUV_NEV",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "raw_logit": 0.60,
+      "timeout_fields": ["annual_mileage_km"],
+      "payload": {
+        "car_age_months": "N/A",
+        "claim_cnt_36m": "-",
+        "mileage_km": null,
+        "ncd_coef": "未知",
+        "sum_insured": 250000
+      },
+      "history_events": []
+    },
+    {
+      "policy_id": "DEG-2026-9002",
+      "wire_version": "v2",
+      "event_ts": "2026-06-15T09:02:00Z",
+      "region_tier": "T2_PROVINCIAL",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "CUSTOM_RIDER_X",
+      "raw_logit": 9.8,
+      "payload": {
+        "vehicle": {"vehicle_age_years": 42.0, "annual_km_wan": 88.0},
+        "risk": {"prior_claims_3y": 31, "ncd_factor": 4.2},
+        "policy": {"insured_amount_cny": 100000.0}
+      },
+      "history_events": [880.0, 910.0]
+    },
+    {
+      "policy_id": "DEG-2026-9003",
+      "wire_version": "v2",
+      "event_ts": "2026-06-15T09:03:00Z",
+      "region_tier": "T3_COUNTY",
+      "vehicle_class": "TRUCK_LIGHT",
+      "coverage_plan": "BASIC_COMPULSORY",
+      "raw_logit": -0.25,
+      "timeout_fields": ["ncd_factor", "insured_amount_cny"],
+      "payload": {
+        "vehicle": {"vehicle_age_years": 18.0, "annual_km_wan": 5.9},
+        "risk": {"prior_claims_3y": 4, "ncd_factor": "NULL"},
+        "policy": {"insured_amount_cny": ""}
+      },
+      "history_events": [59.0]
+    },
+    {
+      "policy_id": "DEG-2026-9004",
+      "wire_version": "v1",
+      "event_ts": "2026-06-15T09:04:00Z",
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "raw_logit": 11.4,
+      "payload": {
+        "car_age_months": -12,
+        "claim_cnt_36m": 0,
+        "mileage_km": 950000,
+        "ncd_coef": 0.82,
+        "sum_insured": 100000.0
+      },
+      "history_events": [950.0, 940.0, 960.0]
+    }
+  ],
+  "empty_positive_eval_bucket": {
+    "bucket_id": "high_risk_fleet_202606",
+    "scores": [0.91, 0.77, 0.64, 0.42, 0.18],
+    "labels": [0, 0, 0, 0, 0]
+  },
+  "constant_variance_slice": [100000.0, 100000.0, 100000.0, 100000.0, 100000.0]
+}

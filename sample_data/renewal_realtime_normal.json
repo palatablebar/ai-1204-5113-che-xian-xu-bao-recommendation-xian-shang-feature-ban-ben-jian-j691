@@ -1,0 +1,84 @@
+{
+  "dataset_label": "auto_renewal_realtime_normal_2026q2",
+  "train_cutoff_utc": "2026-04-01T00:00:00Z",
+  "historical_training_folds": [
+    {"policy_id": "HIST-001", "event_ts": "2026-01-12T03:00:00Z", "fold_id": 0, "region_tier": "T1_METRO", "vehicle_class": "SUV_NEV", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 1.8, "prior_claims_3y": 0.0, "annual_mileage_km": 14200.0, "ncd_factor": 0.72, "insured_amount_cny": 278000.0, "renewed_label": 1, "raw_logit": 1.45},
+    {"policy_id": "HIST-002", "event_ts": "2026-01-18T05:10:00Z", "fold_id": 0, "region_tier": "T1_METRO", "vehicle_class": "SEDAN_ICE", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 4.2, "prior_claims_3y": 1.0, "annual_mileage_km": 12400.0, "ncd_factor": 0.85, "insured_amount_cny": 168000.0, "renewed_label": 1, "raw_logit": 0.92},
+    {"policy_id": "HIST-003", "event_ts": "2026-01-25T09:20:00Z", "fold_id": 0, "region_tier": "T2_PROVINCIAL", "vehicle_class": "SEDAN_ICE", "coverage_plan": "THIRD_PARTY_PLUS", "vehicle_age_years": 6.5, "prior_claims_3y": 2.0, "annual_mileage_km": 18200.0, "ncd_factor": 1.02, "insured_amount_cny": 125000.0, "renewed_label": 0, "raw_logit": -0.84},
+    {"policy_id": "HIST-004", "event_ts": "2026-02-04T07:30:00Z", "fold_id": 1, "region_tier": "T1_METRO", "vehicle_class": "SUV_NEV", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 2.6, "prior_claims_3y": 1.0, "annual_mileage_km": 17500.0, "ncd_factor": 0.80, "insured_amount_cny": 256000.0, "renewed_label": 1, "raw_logit": 1.18},
+    {"policy_id": "HIST-005", "event_ts": "2026-02-11T11:45:00Z", "fold_id": 1, "region_tier": "T2_PROVINCIAL", "vehicle_class": "MPV_COMMERCIAL", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 3.9, "prior_claims_3y": 2.0, "annual_mileage_km": 29600.0, "ncd_factor": 1.08, "insured_amount_cny": 205000.0, "renewed_label": 0, "raw_logit": -1.12},
+    {"policy_id": "HIST-006", "event_ts": "2026-02-19T14:00:00Z", "fold_id": 1, "region_tier": "T3_COUNTY", "vehicle_class": "SEDAN_ICE", "coverage_plan": "BASIC_COMPULSORY", "vehicle_age_years": 8.4, "prior_claims_3y": 0.0, "annual_mileage_km": 9200.0, "ncd_factor": 0.76, "insured_amount_cny": 96000.0, "renewed_label": 1, "raw_logit": 0.65},
+    {"policy_id": "HIST-007", "event_ts": "2026-03-02T08:15:00Z", "fold_id": 2, "region_tier": "T1_METRO", "vehicle_class": "SEDAN_ICE", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 5.1, "prior_claims_3y": 0.0, "annual_mileage_km": 13100.0, "ncd_factor": 0.74, "insured_amount_cny": 182000.0, "renewed_label": 1, "raw_logit": 1.24},
+    {"policy_id": "HIST-008", "event_ts": "2026-03-09T10:05:00Z", "fold_id": 2, "region_tier": "T2_PROVINCIAL", "vehicle_class": "SUV_NEV", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 1.2, "prior_claims_3y": 0.0, "annual_mileage_km": 15400.0, "ncd_factor": 0.75, "insured_amount_cny": 244000.0, "renewed_label": 1, "raw_logit": 1.56},
+    {"policy_id": "HIST-009", "event_ts": "2026-03-17T16:40:00Z", "fold_id": 2, "region_tier": "T2_PROVINCIAL", "vehicle_class": "SEDAN_ICE", "coverage_plan": "THIRD_PARTY_PLUS", "vehicle_age_years": 7.2, "prior_claims_3y": 3.0, "annual_mileage_km": 21500.0, "ncd_factor": 1.18, "insured_amount_cny": 118000.0, "renewed_label": 0, "raw_logit": -1.65},
+    {"policy_id": "HIST-010", "event_ts": "2026-03-24T12:20:00Z", "fold_id": 0, "region_tier": "T1_METRO", "vehicle_class": "MPV_COMMERCIAL", "coverage_plan": "THIRD_PARTY_PLUS", "vehicle_age_years": 4.8, "prior_claims_3y": 1.0, "annual_mileage_km": 26400.0, "ncd_factor": 0.94, "insured_amount_cny": 192000.0, "renewed_label": 0, "raw_logit": -0.45},
+    {"policy_id": "HIST-011", "event_ts": "2026-03-27T09:50:00Z", "fold_id": 1, "region_tier": "T3_COUNTY", "vehicle_class": "SUV_NEV", "coverage_plan": "FULL_COMPREHENSIVE", "vehicle_age_years": 2.1, "prior_claims_3y": 0.0, "annual_mileage_km": 11800.0, "ncd_factor": 0.78, "insured_amount_cny": 212000.0, "renewed_label": 1, "raw_logit": 1.02},
+    {"policy_id": "HIST-012", "event_ts": "2026-03-30T17:15:00Z", "fold_id": 2, "region_tier": "T1_METRO", "vehicle_class": "SEDAN_ICE", "coverage_plan": "THIRD_PARTY_PLUS", "vehicle_age_years": 9.3, "prior_claims_3y": 2.0, "annual_mileage_km": 16200.0, "ncd_factor": 1.05, "insured_amount_cny": 108000.0, "renewed_label": 0, "raw_logit": -0.95}
+  ],
+  "live_envelopes": [
+    {
+      "policy_id": "REN-2026-8801",
+      "wire_version": "v1",
+      "event_ts": "2026-06-15T08:01:00Z",
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SUV_NEV",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "raw_logit": 1.32,
+      "payload": {
+        "car_age_months": 30,
+        "claim_cnt_36m": 0,
+        "mileage_km": 15200,
+        "ncd_coef": 0.76,
+        "sum_insured": 268000
+      },
+      "history_events": [12.0, 15.2, 14.8]
+    },
+    {
+      "policy_id": "REN-2026-8802",
+      "wire_version": "v2",
+      "event_ts": "2026-06-15T08:02:00Z",
+      "region_tier": "T1_METRO",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "FULL_COMPREHENSIVE",
+      "raw_logit": 0.88,
+      "payload": {
+        "vehicle": {"vehicle_age_years": 4.5, "annual_km_wan": 1.38},
+        "risk": {"prior_claims_3y": 1, "ncd_factor": 0.84},
+        "policy": {"insured_amount_cny": 175000}
+      },
+      "history_events": [11.5, 13.8]
+    },
+    {
+      "policy_id": "REN-2026-8803",
+      "wire_version": "v2",
+      "event_ts": "2026-06-15T08:03:00Z",
+      "region_tier": "T2_PROVINCIAL",
+      "vehicle_class": "SEDAN_ICE",
+      "coverage_plan": "THIRD_PARTY_PLUS",
+      "raw_logit": -0.40,
+      "payload": {
+        "vehicle": {"vehicle_age_years": 6.1, "annual_km_wan": 1.65},
+        "risk": {"prior_claims_3y": 2, "ncd_factor": 0.96},
+        "policy": {"insured_amount_cny": 132000}
+      },
+      "history_events": [14.0, 15.1, 16.5, 17.2, 16.0]
+    },
+    {
+      "policy_id": "REN-2026-8804",
+      "wire_version": "v1",
+      "event_ts": "2026-06-15T08:04:00Z",
+      "region_tier": "T2_PROVINCIAL",
+      "vehicle_class": "MPV_COMMERCIAL",
+      "coverage_plan": "THIRD_PARTY_PLUS",
+      "raw_logit": 0.25,
+      "payload": {
+        "car_age_months": 48,
+        "claim_cnt_36m": 1,
+        "mileage_km": 27400,
+        "ncd_coef": 0.92,
+        "sum_insured": 198000
+      },
+      "history_events": [27.4]
+    }
+  ]
+}

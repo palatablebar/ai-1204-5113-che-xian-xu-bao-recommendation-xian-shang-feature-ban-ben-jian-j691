@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18313:8000"
+    environment:
+      INSURE_REC_HOST: "0.0.0.0"
+      INSURE_REC_PORT: "8000"
+      INSURE_REC_DB_PATH: "/tmp/insure_rec_features.db"
+      INSURE_REC_POLICY_PATH: "/app/configs/actuarial_feature_policy.json"
+    restart: unless-stopped

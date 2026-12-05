@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insure-rec-features"
+version = "1.0.0"
+description = "车险续保推荐线上特征版本兼容、漂移监测与缺失降级兜底引擎"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+insure-rec-features = "insure_rec_features.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
