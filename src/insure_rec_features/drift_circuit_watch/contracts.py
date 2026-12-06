@@ -15,9 +15,17 @@ class CircuitState(str, Enum):
     OPEN_FALLBACK = "OPEN_FALLBACK"
 
 
+class CircuitEvaluationMode(str, Enum):
+    """持久化熔断器单次评估采用的证据模式。"""
+
+    SINGLE_BATCH = "SINGLE_BATCH"  # 单批样本充足，直接按本批分布评估
+    ROLLING_WINDOW = "ROLLING_WINDOW"  # 单批样本不足，融合持久化滚动窗分布评估
+    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"  # 证据不足，维持原熔断态不变
+
+
 @dataclass(frozen=True)
 class DriftThresholds:
-    """PSI、OOD 距离与物理越界阈值配置。"""
+    """PSI、OOD 距离、物理越界与持久化滚动窗熔断阈值配置。"""
 
     psi_warn: float = 0.12
     psi_open: float = 0.25
@@ -25,6 +33,12 @@ class DriftThresholds:
     ood_distance_threshold: float = 6.5
     ece_bins: int = 10
     physical_bounds: dict[str, tuple[float, float]] = field(default_factory=dict)
+    min_batch_samples: int = 8
+    rolling_window_batches: int = 8
+    min_window_samples: int = 16
+    probe_stable_required: int = 2
+    probe_confidence_shrink: float = 0.3
+    window_smoothing_prior: float = 12.0
 
     @classmethod
     def from_policy(cls, raw: Mapping[str, Any]) -> "DriftThresholds":
@@ -40,6 +54,16 @@ class DriftThresholds:
             ood_distance_threshold=float(raw.get("ood_distance_threshold", 6.5)),
             ece_bins=int(raw.get("ece_bins", 10)),
             physical_bounds=bounds,
+            min_batch_samples=max(1, int(raw.get("min_batch_samples", 8))),
+            rolling_window_batches=max(1, int(raw.get("rolling_window_batches", 8))),
+            min_window_samples=max(1, int(raw.get("min_window_samples", 16))),
+            probe_stable_required=max(1, int(raw.get("probe_stable_required", 2))),
+            probe_confidence_shrink=min(
+                1.0, max(0.0, float(raw.get("probe_confidence_shrink", 0.3)))
+            ),
+            window_smoothing_prior=max(
+                0.0, float(raw.get("window_smoothing_prior", 12.0))
+            ),
         )
 
 
@@ -134,4 +158,78 @@ class BatchDriftReport:
             "tripped_features": list(self.tripped_features),
             "feature_metrics": {k: v.to_dict() for k, v in self.feature_metrics.items()},
             "frame_verdicts": {k: v.to_dict() for k, v in self.frame_verdicts.items()},
+        }
+
+
+@dataclass(frozen=True)
+class CircuitSnapshot:
+    """持久化漂移熔断器状态快照，跨进程重启后可精确恢复。"""
+
+    circuit_key: str
+    state: CircuitState
+    probe_stable_count: int
+    probe_stable_required: int
+    tripped_features: tuple[str, ...]
+    last_max_psi: float
+    state_version: int
+    updated_at: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "circuit_key": self.circuit_key,
+            "state": self.state.value,
+            "probe_stable_count": self.probe_stable_count,
+            "probe_stable_required": self.probe_stable_required,
+            "tripped_features": list(self.tripped_features),
+            "last_max_psi": self.last_max_psi,
+            "state_version": self.state_version,
+            "updated_at": self.updated_at,
+        }
+
+
+@dataclass(frozen=True)
+class CircuitTransition:
+    """熔断状态迁移记录，联动下游置信收缩并写入血缘审计事件。"""
+
+    circuit_key: str
+    from_state: CircuitState
+    to_state: CircuitState
+    reason: str
+    max_psi: float
+    tripped_features: tuple[str, ...]
+    state_version: int
+    recorded_at: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "circuit_key": self.circuit_key,
+            "from_state": self.from_state.value,
+            "to_state": self.to_state.value,
+            "reason": self.reason,
+            "max_psi": self.max_psi,
+            "tripped_features": list(self.tripped_features),
+            "state_version": self.state_version,
+            "recorded_at": self.recorded_at,
+        }
+
+
+@dataclass(frozen=True)
+class PersistentCircuitReport:
+    """融合持久化滚动窗熔断状态机后的批次漂移评估完整回执。"""
+
+    circuit: CircuitSnapshot
+    transition: CircuitTransition | None
+    evaluation_mode: CircuitEvaluationMode
+    effective_sample_count: int
+    window_batch_count: int
+    batch_report: BatchDriftReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "circuit": self.circuit.to_dict(),
+            "transition": self.transition.to_dict() if self.transition is not None else None,
+            "evaluation_mode": self.evaluation_mode.value,
+            "effective_sample_count": self.effective_sample_count,
+            "window_batch_count": self.window_batch_count,
+            "batch_report": self.batch_report.to_dict(),
         }

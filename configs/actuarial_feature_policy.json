@@ -68,6 +68,12 @@
     "ood_distance_threshold": 6.5,
     "min_confidence_floor": 0.05,
     "ece_bins": 10,
+    "min_batch_samples": 8,
+    "rolling_window_batches": 8,
+    "min_window_samples": 16,
+    "probe_stable_required": 2,
+    "probe_confidence_shrink": 0.3,
+    "window_smoothing_prior": 12.0,
     "physical_bounds": {
       "vehicle_age_years": [0.0, 25.0],
       "prior_claims_3y": [0.0, 15.0],

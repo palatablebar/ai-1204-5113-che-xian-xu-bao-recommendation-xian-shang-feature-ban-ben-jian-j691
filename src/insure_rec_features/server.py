@@ -214,10 +214,17 @@ class RenewalFeatureRequestHandler(BaseHTTPRequestHandler):
                 artifact = orch.get_or_fit_artifact(edition)
                 parsed = orch.wire_parser.parse_batch(envelopes)
                 aligned = orch.binning_bridge.align_batch(parsed.records, edition, artifact)
-                drift = orch.drift_watch.inspect_batch(
-                    aligned, artifact, temperature=orch.calibration.temperature
+                circuit_eval = orch.evaluate_drift_circuit(aligned, artifact, edition)
+                payload = circuit_eval.batch_report.to_dict()
+                payload["evaluation_mode"] = circuit_eval.evaluation_mode.value
+                payload["effective_sample_count"] = circuit_eval.effective_sample_count
+                payload["circuit"] = circuit_eval.circuit.to_dict()
+                payload["transition"] = (
+                    circuit_eval.transition.to_dict()
+                    if circuit_eval.transition is not None
+                    else None
                 )
-                self._send_json(HTTPStatus.OK, drift.to_dict())
+                self._send_json(HTTPStatus.OK, payload)
                 return
 
             if path == "/api/fallback/resolve":

@@ -19,7 +19,10 @@ from insure_rec_features.core.feature_wal_db import (
     canonical_sha256,
     load_policy_config,
 )
-from insure_rec_features.drift_circuit_watch.contracts import CalibrationSummary
+from insure_rec_features.drift_circuit_watch.contracts import (
+    CalibrationSummary,
+    PersistentCircuitReport,
+)
 from insure_rec_features.drift_circuit_watch.service import DriftCircuitWatchService
 from insure_rec_features.policy_wire_parser.service import PolicyWireParserService
 from insure_rec_features.renewal_lineage_db.service import RenewalLineageDbService
@@ -61,7 +64,9 @@ class RenewalFeatureOrchestrator:
         self.wire_parser = PolicyWireParserService()
         self.schema_map = ActuarialSchemaMapService(self.store)
         self.binning_bridge = BinningCompatBridgeService()
-        self.drift_watch = DriftCircuitWatchService.from_policy(self.policy_config)
+        self.drift_watch = DriftCircuitWatchService.from_policy(
+            self.policy_config, store=self.store
+        )
         self.fallback_bank = CohortFallbackBankService.from_policy(self.policy_config)
         cache_cap = int((self.policy_config.get("cache_policy") or {}).get("max_entries", 512))
         self.feat_cache = UnderwriteFeatCacheService(self.store, max_entries=cache_cap)
@@ -107,6 +112,24 @@ class RenewalFeatureOrchestrator:
         self._artifact_cache[cache_key] = artifact
         return artifact
 
+    def circuit_key_for(self, edition: SchemaEditionSnapshot) -> str:
+        """持久化熔断器键：绑定契约版本与配置摘要，升版后自动启用全新熔断域。"""
+        return f"{edition.edition_id}:{edition.config_digest[:16]}"
+
+    def evaluate_drift_circuit(
+        self,
+        aligned_frames: Sequence[Any],
+        artifact: BinningArtifact,
+        edition: SchemaEditionSnapshot,
+    ) -> PersistentCircuitReport:
+        """经持久化滚动窗熔断状态机评估批次漂移（小批噪声免疫、状态可恢复）。"""
+        return self.drift_watch.inspect_batch_persistent(
+            aligned_frames,
+            artifact,
+            circuit_key=self.circuit_key_for(edition),
+            temperature=self.calibration.temperature,
+        )
+
     def materialize_envelopes(
         self,
         envelopes: Sequence[Mapping[str, Any]],
@@ -128,9 +151,8 @@ class RenewalFeatureOrchestrator:
         aligned_frames = self.binning_bridge.align_batch(
             batch_parsed.records, edition, artifact
         )
-        drift_report = self.drift_watch.inspect_batch(
-            aligned_frames, artifact, temperature=self.calibration.temperature
-        )
+        circuit_eval = self.evaluate_drift_circuit(aligned_frames, artifact, edition)
+        drift_report = circuit_eval.batch_report
 
         materialized_outputs: list[dict[str, Any]] = []
         lineage_ids: list[str] = []
@@ -186,6 +208,17 @@ class RenewalFeatureOrchestrator:
             "calibration": self.calibration.to_dict(),
             "batch_invariance": invariance,
             "drift_report": drift_report.to_dict(),
+            "circuit_watch": {
+                "evaluation_mode": circuit_eval.evaluation_mode.value,
+                "effective_sample_count": circuit_eval.effective_sample_count,
+                "window_batch_count": circuit_eval.window_batch_count,
+                "circuit": circuit_eval.circuit.to_dict(),
+                "transition": (
+                    circuit_eval.transition.to_dict()
+                    if circuit_eval.transition is not None
+                    else None
+                ),
+            },
             "materialized_frames": materialized_outputs,
             "cache_stats": self.feat_cache.get_stats().to_dict(),
             "lineage_summary": audit_summary.to_dict(),

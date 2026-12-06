@@ -55,7 +55,19 @@ $$\hat{p}_{\text{OOF}}(c, f) = \frac{\sum_{j \notin f, c_j=c} y_j + m \cdot \bar
 - 温度缩放：在 $\ln T \in [-1.5, 3.0]$ 上通过网格+黄金分割确定性搜索最小化二元 NLL，输出校准后置信度 $\sigma(z / T^*)$ 与校准前后 ECE。
 - OOD 拒识：任一特征越出物理合法区间、$|z_i| > 4.5$ 或标准化 L2 距离 $> 6.5$ 时标记 `ood_rejected = true` 并将置信度收紧至匹配群体静默先验。
 
-### 3.5 拼批不变性与空正样本语义
+### 3.5 持久化滚动窗熔断与探测窗验稳
+
+单次请求寥寥几单不足以定夺分布漂移：小批次（样本数 `< min_batch_samples`）不凭本批分箱偏移熔断，其分箱计数落入 SQLite WAL 持久化滚动窗（保留最近 `rolling_window_batches` 批观察），融合窗口分布后再评估；窗口样本仍不足 `min_window_samples` 时判为 `INSUFFICIENT_EVIDENCE`，维持原熔断态不变。
+
+为抑制小样本离散噪声与空箱地板对 PSI 的放大，有效分布采用向参考分布收缩的 Dirichlet 伪计数平滑（等效先验样本数 `window_smoothing_prior`）：
+
+$$\tilde{q}_b = \frac{n_b + m \cdot p_b}{n + m}$$
+
+样本越少越以参考分布为主导（免疫噪声误触）；持续静默畸变在窗内累积真实计数后逐渐主导分子并越线熔断。
+
+熔断状态机 `CLOSED → OPEN_FALLBACK → HALF_OPEN_DEGRADED（探测窗）→ CLOSED` 持久化于 WAL 表 `drift_circuit_state`（键为 `edition_id:config_digest 前缀`，升版自动启用全新熔断域），进程重启/失败后可精确恢复。熔断开启后必须连续 `probe_stable_required` 次稳定评估（`max_psi < psi_warn`）方可退回常态；探测期内任何一次越红线立即回退开启并清零连续稳定计数。每次状态迁移在同一写事务内追加 `CIRCUIT_STATE_TRANSITION` 血缘审计事件；开启态逐帧联动置信收紧至群体静默先验，探测态按 `probe_confidence_shrink` 比例向群体 OOF 先验收缩校准置信度。
+
+### 3.6 拼批不变性与空正样本语义
 
 - `batch=1` 与任意混长短 Padding 批次对同一样本的序列统计最大绝对误差要求 $\le 10^{-6}$（实现上严格为 `0.0`）。
 - 排序桶全负样本时，返回 `EMPTY_POSITIVE_BUCKET` 状态码并将 `pr_auc`/`ndcg_at_k`/`hit_rate_at_k` 显式置 `None`，同时保留 `naive_accuracy` 供失真警示。

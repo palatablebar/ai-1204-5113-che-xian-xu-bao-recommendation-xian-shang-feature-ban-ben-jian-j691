@@ -11,7 +11,7 @@
 - `policy_wire_parser` (M1)：`v1`/`v2` 实时续保报文展平、哨兵/超时三态掩码、动态 Padding 拼批不变性汇总、空正样本安全排序指标。
 - `actuarial_schema_map` (M2)：SQLite WAL 核保契约多版本半开生效区间管理、重叠冲突拦截与 `lock_version` 乐观锁升版。
 - `binning_compat_bridge` (M3)：跨版本字段量纲与分箱桥接、仅历史训练折 Out-of-Fold 目标编码（防数据穿越）、Welford 单趟防除零标准化。
-- `drift_circuit_watch` (M4)：线上分箱 PSI/JSD 分布漂移监测、温度缩放概率校准（降 ECE）、物理边界与标准化距离 OOD 拒识及熔断开关。
+- `drift_circuit_watch` (M4)：线上分箱 PSI/JSD 分布漂移监测、温度缩放概率校准（降 ECE）、物理边界与标准化距离 OOD 拒识及熔断开关；小批次经 SQLite WAL 持久化滚动窗融合评估（Dirichlet 伪计数平滑防离散噪声误触），熔断状态机落盘可跨进程恢复，开启后须经探测窗连续验稳方可退回常态，状态迁移联动下游置信收缩并写入血缘审计。
 - `cohort_fallback_bank` (M5)：按 `(地区层级, 车型分类, 险种方案)` 四级静态群体基线兜底回退，并将补全特征重投影至现行契约空间。
 - `underwrite_feat_cache` (M6)：特征派生计算图环检测、基于「契约版本 + 配置摘要 + 分箱摘要 + 图摘要」的特征帧缓存命中与升版失效清退。
 - `renewal_lineage_db` (M7)：SQLite WAL 特征帧血缘版本、降级标记与升版审计事件落账，支持原子 JSON 报告导出。

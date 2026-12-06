@@ -3,19 +3,27 @@
 from insure_rec_features.drift_circuit_watch.contracts import (
     BatchDriftReport,
     CalibrationSummary,
+    CircuitEvaluationMode,
+    CircuitSnapshot,
     CircuitState,
+    CircuitTransition,
     DriftThresholds,
     FeatureDriftMetric,
     FrameCircuitVerdict,
+    PersistentCircuitReport,
 )
 from insure_rec_features.drift_circuit_watch.service import DriftCircuitWatchService
 
 __all__ = [
     "BatchDriftReport",
     "CalibrationSummary",
+    "CircuitEvaluationMode",
+    "CircuitSnapshot",
     "CircuitState",
+    "CircuitTransition",
     "DriftCircuitWatchService",
     "DriftThresholds",
     "FeatureDriftMetric",
     "FrameCircuitVerdict",
+    "PersistentCircuitReport",
 ]

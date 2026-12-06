@@ -73,6 +73,30 @@ CREATE TABLE IF NOT EXISTS edition_audit_events (
     detail_json TEXT NOT NULL,
     recorded_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS drift_circuit_state (
+    circuit_key TEXT PRIMARY KEY,
+    state TEXT NOT NULL,
+    probe_stable_count INTEGER NOT NULL DEFAULT 0,
+    tripped_features_json TEXT NOT NULL DEFAULT '[]',
+    last_max_psi REAL NOT NULL DEFAULT 0.0,
+    state_version INTEGER NOT NULL DEFAULT 0,
+    last_transition_at TEXT,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS drift_rolling_observations (
+    circuit_key TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    feature_name TEXT NOT NULL,
+    bin_label TEXT NOT NULL,
+    sample_count INTEGER NOT NULL,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY (circuit_key, seq, feature_name, bin_label)
+);
+
+CREATE INDEX IF NOT EXISTS idx_drift_rolling_key_seq
+    ON drift_rolling_observations(circuit_key, seq);
 """
 
 
